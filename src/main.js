@@ -1,4 +1,4 @@
-import { DEFAULT_DESIGN, SIZES, MEDIUM_LAYOUTS, designSize, clone, defaultDesign, defaultImage, patchDesign, validateDesign, filterGallery, cropGeometry, effectiveDpi, fileStem } from './model.js';
+import { DEFAULT_DESIGN, SIZES, MEDIUM_LAYOUTS, designSize, formatSignField, clone, defaultDesign, defaultImage, patchDesign, validateDesign, filterGallery, cropGeometry, effectiveDpi, fileStem } from './model.js';
 import { renderSign, loadImage } from './render.js';
 import { pngWithDpi, canvasPdf } from './print.js';
 import { createTutorial } from './tutorial.js';
@@ -77,6 +77,9 @@ function syncControls() {
   const size=designSize(design),small=design.sizeId==='small-room';
   const large=Boolean(size.large);
   fields.forEach(key => { if ($(key).value !== design[key]) $(key).value = design[key]; });
+  for(const key of ['organization','title','subtitle'])$(key).classList.toggle('uppercase-field',size.uppercaseField===key);
+  $('organization-label').textContent=size.uppercaseField==='organization'?'Organization · uppercase':'Organization';
+  $('sign-title-label').textContent=size.uppercaseField==='title'?'Heading · uppercase':size.menu?'Heading':'Title / name';
   for(const key of ['organization','details'])$(key).closest('label').hidden=!size.fields.includes(key);
   $('title').closest('label').hidden=Boolean(size.multiName);
   $('subtitle-toggle-label').textContent=size.multiName?'Show sub-names':'Show subtitle';
@@ -84,7 +87,7 @@ function syncControls() {
   $('subtitle-field').hidden=design.showSubtitle===false||Boolean(size.multiName);
   $('details-label').textContent=size.header==='green'?'Header tagline':'Group / program';
   $('title-size-label').textContent=size.multiName?'Name size':'Title size';
-  $('subtitle-label').textContent=small?'Subtitle / room':'Subtitle / role';
+  $('subtitle-label').textContent=small?'Subtitle / room · uppercase':'Subtitle / role';
   $('entries-section').hidden=!(large||size.multiName);syncEntries();
   $('gallery-section').hidden=Boolean(size.imageDisabled);
   $('image-toggle-field').hidden=!size.imageOptional;$('show-image').checked=design.showImage!==false;
@@ -150,7 +153,7 @@ async function requestRender() {
     canvas.getContext('2d').drawImage(buffer,0,0);
     const settings=designSize(design),visibleFields=settings.fields.filter(f=>f!=='room'&&(!settings.multiName||!['title','subtitle'].includes(f))&&(f!=='subtitle'||design.showSubtitle!==false));
     const listText=settings.large||settings.multiName?(design[listKey()]||[]).map(e=>[e.name||e.label,settings.multiName&&design.showSubtitle===false?'':e.subname||e.value].filter(Boolean).join(', ')).join('. '):'';
-    canvas.setAttribute('aria-label',`Door sign: ${visibleFields.map(f=>design[f]).filter(Boolean).join('. ')}. ${listText} ${design.showRoom?design.room:''}. Photo: ${quality.imageVisible===false?'hidden':gallery.find(i=>i.id===design.imageId)?.alt||'none'}. Click text to edit${quality.imageVisible===false?'.':'; drag the photo to reframe.'}`);
+    canvas.setAttribute('aria-label',`Door sign: ${visibleFields.map(f=>formatSignField(design,f)).filter(Boolean).join('. ')}. ${listText} ${design.showRoom?design.room:''}. Photo: ${quality.imageVisible===false?'hidden':gallery.find(i=>i.id===design.imageId)?.alt||'none'}. Click text to edit${quality.imageVisible===false?'.':'; drag the photo to reframe.'}`);
     latestQuality = quality; ready = true;
     const qualityBox = $('quality'); qualityBox.replaceChildren();
     const heading = document.createElement('strong'), text = document.createElement('p');

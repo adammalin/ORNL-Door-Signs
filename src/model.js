@@ -1,21 +1,21 @@
 export const SIZES = Object.freeze({
   'medium-landscape': { label: 'Medium · 8.5 × 5 in', width: 8.5, height: 5, dpi: 300,
     photoBox:{x:550,y:18,width:282,height:464}, titleMax:64, titleDefault:55,
-    fields:['organization','title','subtitle','details','room'] },
+    fields:['organization','title','subtitle','details','room'], uppercaseField:'organization' },
   'small-room': { label: 'Small room sign · 8.75 × 2.5 in', width: 8.75, height: 2.5, dpi: 300,
     photoBox:{x:627.5,y:21,width:226,height:208}, titleMax:100, titleDefault:84,
-    fields:['title','subtitle'] },
+    fields:['title','subtitle'], uppercaseField:'subtitle' },
   'large-bsd': {label:'Large · BSD · 11 × 17 in',width:11,height:17,dpi:300,
     photoBox:{x:50,y:1325,width:1000,height:325},titleMax:130,titleDefault:84,
-    fields:['title','subtitle'],large:true,imageOptional:true,headerBottom:608},
+    fields:['title','subtitle'],uppercaseField:'title',large:true,imageOptional:true,headerBottom:608},
   'large-directors': {label:'Large · Director’s Office · 11 × 17 in',width:11,height:17,dpi:300,
     photoBox:{x:50,y:1325,width:1000,height:325},titleMax:130,titleDefault:110,
-    fields:['title','subtitle'],large:true,imageOptional:true,headerBottom:502},
+    fields:['title','subtitle'],uppercaseField:'title',large:true,imageOptional:true,headerBottom:502},
   'large-directors-staff': {label:'Large · Director’s Office staff · 11 × 17 in',width:11,height:17,dpi:300,
     photoBox:{x:50,y:1350,width:1000,height:300},titleMax:130,titleDefault:110,
-    fields:['title','subtitle'],large:true,imageOptional:true,headerBottom:645},
+    fields:['title','subtitle'],uppercaseField:'title',large:true,imageOptional:true,headerBottom:645},
   'square-bsd': {label:'Square · BSD · 11 × 11 in',width:11,height:11,dpi:300,
-    photoBox:null,titleMax:130,titleDefault:84,fields:['title','subtitle'],large:true,imageDisabled:true,headerBottom:560},
+    photoBox:null,titleMax:130,titleDefault:84,fields:['title','subtitle'],uppercaseField:'title',large:true,imageDisabled:true,headerBottom:560},
   'large-menu': {label:'Information menu · 11 × 17 in',width:11,height:17,dpi:300,
     photoBox:null,titleMax:100,titleDefault:64,fields:['title','subtitle'],large:true,menu:true,imageDisabled:true},
 });
@@ -32,6 +32,11 @@ export const MEDIUM_LAYOUTS=Object.freeze({
 export function designSize(design){
   const size=SIZES[design.sizeId];
   return design.sizeId==='medium-landscape'?{...size,imageOptional:true,...MEDIUM_LAYOUTS[design.mediumLayout||'standard']}:size;
+}
+
+export function formatSignField(design, field) {
+  const text=design[field];
+  return SIZES[design.sizeId].uppercaseField===field?text.toUpperCase():text;
 }
 
 export const DEFAULT_DESIGN = Object.freeze({

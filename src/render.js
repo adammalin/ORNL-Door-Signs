@@ -1,4 +1,4 @@
-import { SIZES, designSize, cropGeometry, effectiveDpi } from './model.js';
+import { SIZES, designSize, formatSignField, cropGeometry, effectiveDpi } from './model.js';
 
 const GREEN = '#00662c', NAVY = '#00454d', WHITE = '#ffffff', GRAPHITE = '#dbdcdb';
 export const PHOTO_BOX = SIZES['medium-landscape'].photoBox;
@@ -161,7 +161,7 @@ export async function renderSign(canvas, design, gallery, dpi = 150, environment
       ctx.drawImage(hexagons,square?809:791,square?30:35,802/3,694/3);ctx.restore();
     }
     const titleBox={x:square?90:116,y:square?178:bsd?210:220,width:square?900:868,height:bsd?265:240};
-    const title=textBlock(ctx,design.title,{...titleBox,maxSize:design.titleSize,minSize:24,weight:800,color:NAVY,maxLines:bsd?3:2,lineHeight:bsd ? .95 : 1.0});
+    const title=textBlock(ctx,formatSignField(design,'title'),{...titleBox,maxSize:design.titleSize,minSize:24,weight:800,color:NAVY,maxLines:bsd?3:2,lineHeight:bsd ? .95 : 1.0});
     if(!title.fits)warnings.push('Heading is too long. Shorten it or add a line break.');
     const hitRegions=[{field:'title',...titleBox}];
     if(design.showSubtitle!==false){
@@ -196,7 +196,7 @@ export async function renderSign(canvas, design, gallery, dpi = 150, environment
     const titleBox={x:42,y:design.showSubtitle?68:42,width:565,height:design.showSubtitle?100:166};
     const title=textBlock(ctx,design.title,{...titleBox,maxSize:design.titleSize,minSize:24,weight:800,color:GREEN,maxLines:1,center:true});
     const subtitleBox={x:42,y:156,width:565,height:34};
-    const subtitle=design.showSubtitle?textBlock(ctx,design.subtitle,{...subtitleBox,maxSize:28,minSize:14,weight:800,color:NAVY,maxLines:1,center:true}):null;
+    const subtitle=design.showSubtitle?textBlock(ctx,formatSignField(design,'subtitle'),{...subtitleBox,maxSize:28,minSize:14,weight:800,color:NAVY,maxLines:1,center:true}):null;
     if(!title.fits)warnings.push('Title is too long for this template. Shorten it to one line.');
     if(subtitle&&!subtitle.fits)warnings.push('Subtitle is too long for this template. Shorten it to one line.');
     if(!design.title.trim())warnings.push('Add a title before exporting.');
@@ -207,7 +207,7 @@ export async function renderSign(canvas, design, gallery, dpi = 150, environment
     const greenHeader=size.header==='green',grayHeader=size.header==='gray',withPhoto=imageVisible;
     const contentWidth=withPhoto?456:730,left=greenHeader?65:50;
     const orgBox=grayHeader?{x:118,y:47,width:395,height:55}:greenHeader?{x:65,y:46,width:580,height:70}:{x:50,y:48,width:contentWidth,height:66};
-    const org=textBlock(ctx,design.organization,{...orgBox,maxSize:greenHeader?33:grayHeader?30:19,minSize:13,weight:800,spacing:greenHeader||grayHeader?0:2,maxLines:2,color:greenHeader?WHITE:NAVY});
+    const org=textBlock(ctx,formatSignField(design,'organization'),{...orgBox,maxSize:greenHeader?33:grayHeader?30:19,minSize:13,weight:800,spacing:greenHeader||grayHeader?0:2,maxLines:2,color:greenHeader?WHITE:NAVY});
     if(!org.fits)warnings.push('Organization heading is too long. Shorten it or add a line break.');
     const hitRegions=[{field:'organization',...orgBox}];
     if(greenHeader){
@@ -242,7 +242,7 @@ export async function renderSign(canvas, design, gallery, dpi = 150, environment
     return finish({warnings:[...new Set(warnings)],photoDpi,imageVisible,titleSize:design.titleSize,hitRegions});
   }
   const ink=size.colored?WHITE:NAVY,nameInk=size.colored?WHITE:GREEN,contentWidth=imageVisible?456:730;
-  const org = textBlock(ctx,design.organization,{x:50,y:48,width:contentWidth,height:66,maxSize:19,minSize:13,weight:800,spacing:2,maxLines:3,color:ink});
+  const org = textBlock(ctx,formatSignField(design,'organization'),{x:50,y:48,width:contentWidth,height:66,maxSize:19,minSize:13,weight:800,spacing:2,maxLines:3,color:ink});
   const title = textBlock(ctx,design.title,{x:50,y:188,width:contentWidth,height:132,maxSize:design.titleSize,minSize:24,weight:800,color:nameInk});
   const subtitleY = 188 + Math.max(64, title.height) + 8;
   const subtitle = design.showSubtitle!==false?textBlock(ctx,design.subtitle,{x:50,y:subtitleY,width:contentWidth,height:62,maxSize:25,minSize:14,italic:true,color:ink}):{fits:true,height:0};

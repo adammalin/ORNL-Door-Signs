@@ -3,9 +3,37 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {defaultDesign,validateDesign,patchDesign,SIZES,MEDIUM_LAYOUTS,fileStem} from '../src/model.js';
+import {defaultDesign,formatSignField,validateDesign,patchDesign,SIZES,MEDIUM_LAYOUTS,fileStem} from '../src/model.js';
 import {DoorSignWorkspace} from '../mcp/workspace.mjs';
 const init=async()=>new DoorSignWorkspace({directory:await mkdtemp(path.join(os.tmpdir(),'door-sign-templates-'))}).init();
+
+test('export and reopened JSON use the source template’s heading case',async()=>{
+ const w=await init();
+ const cases=[...['large-bsd','large-directors','large-directors-staff','square-bsd'].map(sizeId=>({sizeId,field:'title'})),
+   ...Object.keys(MEDIUM_LAYOUTS).map(mediumLayout=>({sizeId:'medium-landscape',mediumLayout,field:'organization'}))];
+ for(const {field,...template} of cases){
+  const lower=await w.create({design:{...template,[field]:'Research\nOffice'}});
+  const upper=await w.create({design:{...template,[field]:'RESEARCH\nOFFICE'}});
+  const reopened=validateDesign(JSON.parse(JSON.stringify(lower.design)),w.gallery);
+  assert.equal(reopened[field],'Research\nOffice');
+  assert.equal(formatSignField(reopened,field),'RESEARCH\nOFFICE');
+  const before=await w.preview(lower.id,72),after=await w.preview(upper.id,72);
+  assert.deepEqual(await before.canvas.encode('png'),await after.canvas.encode('png'),JSON.stringify(template));
+ }
+ const lower=await w.create({design:{sizeId:'large-directors',title:'Research Office',showImage:false}});
+ const upper=await w.create({design:{sizeId:'large-directors',title:'RESEARCH OFFICE',showImage:false}});
+ const lowerOutput=await w.export({id:lower.id,formats:['png','pdf','json']});
+ const upperOutput=await w.export({id:upper.id,formats:['png','pdf']});
+ for(const format of ['png','pdf']){
+  const bytes=await Promise.all([lowerOutput,upperOutput].map(out=>readFile(out.artifacts.find(a=>a.format===format).path)));
+  assert.deepEqual(...bytes);
+ }
+ for(const sizeId of ['medium-landscape','large-menu']){
+  const design={...defaultDesign(sizeId),title:'Copy Room',subtitle:'Sample Subtitle'};
+  assert.equal(formatSignField(design,'title'),'Copy Room');
+  assert.equal(formatSignField(design,'subtitle'),'Sample Subtitle');
+ }
+});
 
 test('old saved documents gain optional controls without changing the medium design',async()=>{
  const w=await init(),legacy=defaultDesign();delete legacy.showSubtitle;delete legacy.showImage;delete legacy.entries;
@@ -29,6 +57,10 @@ test('small subtitle toggle changes artwork and preserves text while hidden',asy
  assert.notDeepEqual(await before.canvas.encode('png'),await after.canvas.encode('png'));
  assert.ok(after.quality.hitRegions.some(x=>x.field==='subtitle'));
  const reopened=validateDesign(JSON.parse(JSON.stringify(w.get(d.id).design)),w.gallery);assert.equal(reopened.subtitle,'ROOM 218');assert.equal(reopened.showSubtitle,true);
+ await w.update({id:d.id,patch:{subtitle:'Room 218'}});
+ assert.equal(formatSignField(w.get(d.id).design,'title'),'Kitchen');
+ assert.equal(formatSignField(w.get(d.id).design,'subtitle'),'ROOM 218');
+ assert.deepEqual(await after.canvas.encode('png'),await (await w.preview(d.id,100)).canvas.encode('png'));
 });
 
 test('large names support add, remove, order, blank sub-names, styles and persistence',async()=>{
