@@ -7,7 +7,7 @@ A static, browser-only ORNL door-sign editor, styled to match QR Studio. Templat
 ## Use the editor
 
 1. Choose a template in **Sign size**, then edit its text. Medium signs provide organization, title/name, subtitle/role, group/program and room fields. Small room signs provide a centered title and optional subtitle. Large signs provide a heading, optional subtitle and editable name list. Use **Show subtitle** to toggle the second line without losing its text. Click the text on the canvas to focus its field. Text wraps and fits automatically; explicit line breaks are supported.
-2. Image templates start with **Main Oak Ridge Campus**. Select **Choose different image** to open the approved gallery. Search matches the title, description, tags, category, and science areas. Category and science-area filters work together with search.
+2. Image templates start with **Main Oak Ridge Campus**. Select **Choose different image** to open the approved gallery. Search matches the title, description, tags, category, and science areas. Category and science-area filters work together with search. Use **Request a custom image** to email the gallery maintainer for review.
 3. Reframe the image using the crop sliders or by dragging the photo on the canvas. When the canvas has keyboard focus, arrow keys adjust the crop; Shift makes a larger adjustment. Undo and Redo restore edits.
 4. **Save JSON** downloads an editable document. **Open design** reopens it. Drafts also autosave in this browser on this device; save JSON to keep a portable copy. New design can be reversed with Undo during the session.
 5. Download PNG or PDF. If the browser does not start a download automatically, use the prepared-file save link beneath the export buttons.

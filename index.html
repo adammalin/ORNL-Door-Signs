@@ -55,7 +55,11 @@
           <label id="image-toggle-field" class="checkbox-field" hidden><input id="show-image" type="checkbox" checked> Show image</label>
           <p id="image-hidden-hint" class="hint" hidden>The image is hidden. Your image choice is retained for when you turn it back on.</p>
           <p id="image-choice-summary" class="hint">Using Main Oak Ridge Campus</p>
-          <div id="image-choice-actions" class="image-choice-actions"><button id="choose-different-image" type="button" class="button secondary" aria-controls="image-picker" aria-expanded="false">Choose different image</button><button id="use-default-image" type="button" class="text-button" hidden>Use Main Oak Ridge Campus</button></div>
+          <div id="image-choice-actions" class="image-choice-actions">
+            <button id="choose-different-image" type="button" class="button secondary" aria-controls="image-picker" aria-expanded="false">Choose different image</button>
+            <a class="text-button" href="mailto:malinab@ornl.gov?subject=Door%20Sign%20Studio%20custom%20image%20request">Request a custom image</a>
+            <button id="use-default-image" type="button" class="text-button" hidden>Use Main Oak Ridge Campus</button>
+          </div>
           <div id="image-picker" hidden>
           <label class="field">Search images<input id="image-search" type="search" placeholder="Search campus, materials, energy…"></label>
           <div class="field-row"><label class="field">Category<select id="category"><option value="">All categories</option></select></label><label class="field">Science area<select id="science-area"><option value="">All science areas</option></select></label></div>
