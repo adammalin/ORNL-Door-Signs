@@ -75,6 +75,7 @@ export async function renderSign(canvas, design, gallery, dpi = 150, environment
   const size = designSize(design);
   const small=design.sizeId==='small-room',large=Boolean(size.large),square=design.sizeId==='square-bsd',menu=Boolean(size.menu),imageVisible=design.showImage!==false&&!size.imageDisabled;
   const width=size.width*100,height=size.height*100,bsd=design.sizeId==='large-bsd'||square;
+  const hasBrandedHeader=large&&!menu;
   const headerBottom=large&&!square&&design.showSubtitle!==false?Math.max(size.headerBottom,608):size.headerBottom;
   const selected = gallery.find(item => item.id === design.imageId && item.approved === true);
   const imageLoader=environment.loadImage||loadImage;
@@ -84,7 +85,7 @@ export async function renderSign(canvas, design, gallery, dpi = 150, environment
   ]));
   const [photo, leaf,,logo,hexagons] = await Promise.all([
     selected&&imageVisible ? imageLoader(selected.src) : Promise.resolve(null),small||large?null:imageLoader(size.colored?'assets/template-leaf-white.png':'assets/template-leaf.png'),fontsReady(),
-    bsd?imageLoader('assets/template-logo.png'):null,bsd?imageLoader('assets/template-hexagons.png'):size.header==='green'?imageLoader('assets/template-medium-hexagons.png'):null,
+    hasBrandedHeader?imageLoader('assets/template-logo.png'):null,hasBrandedHeader?imageLoader('assets/template-hexagons.png'):size.header==='green'?imageLoader('assets/template-medium-hexagons.png'):null,
   ]);
   canvas.width = Math.round(size.width * dpi); canvas.height = Math.round(size.height * dpi);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -108,7 +109,7 @@ export async function renderSign(canvas, design, gallery, dpi = 150, environment
   ctx.fillStyle = border; ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = WHITE;
   if(small)ctx.fillRect(20.5,21,833,208);else if(large){const m=square?27.5:50;ctx.fillRect(m,m,width-m*2,height-m*2);}else ctx.fillRect(18,18,814,464);
-  if(large&&!menu){const m=square?27.5:50;ctx.save();ctx.globalAlpha=.6;ctx.fillStyle=GRAPHITE;ctx.fillRect(m,m,width-m*2,headerBottom-m);ctx.restore();}
+  if(hasBrandedHeader){const m=square?27.5:50;ctx.save();ctx.globalAlpha=.6;ctx.fillStyle=GRAPHITE;ctx.fillRect(m,m,width-m*2,headerBottom-m);ctx.restore();}
   if(size.colored){const fill=ctx.createLinearGradient(18,482,832,18);fill.addColorStop(0,GREEN);fill.addColorStop(1,NAVY);ctx.fillStyle=fill;ctx.fillRect(18,18,814,464);}
   if(size.header){ctx.fillStyle=size.header==='green'?NAVY:GRAPHITE;ctx.fillRect(18,18,size.header==='green'?814:532,size.header==='green'?150:95);}
   const b = size.photoBox;
@@ -155,11 +156,9 @@ export async function renderSign(canvas, design, gallery, dpi = 150, environment
     return finish({warnings:[...new Set(warnings)],photoDpi:null,imageVisible:false,titleSize:design.titleSize,hitRegions});
   }
   if(large){
-    if(bsd){
-      ctx.drawImage(logo,square?90:116,square?76:108,287,70);
-      const m=square?27.5:50;ctx.save();ctx.beginPath();ctx.rect(m,m,width-m*2,headerBottom-m);ctx.clip();
-      ctx.drawImage(hexagons,square?809:791,square?30:35,802/3,694/3);ctx.restore();
-    }
+    ctx.drawImage(logo,square?90:116,square?76:108,287,70);
+    const m=square?27.5:50;ctx.save();ctx.beginPath();ctx.rect(m,m,width-m*2,headerBottom-m);ctx.clip();
+    ctx.drawImage(hexagons,square?809:791,square?30:35,802/3,694/3);ctx.restore();
     const titleBox={x:square?90:116,y:square?178:bsd?210:220,width:square?900:868,height:bsd?265:240};
     const title=textBlock(ctx,formatSignField(design,'title'),{...titleBox,maxSize:design.titleSize,minSize:24,weight:800,color:NAVY,maxLines:bsd?3:2,lineHeight:bsd ? .95 : 1.0});
     if(!title.fits)warnings.push('Heading is too long. Shorten it or add a line break.');

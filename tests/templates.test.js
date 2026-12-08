@@ -48,6 +48,22 @@ test('old saved documents gain optional controls without changing the medium des
  assert.equal(fileStem('Kitchen','small-room'),'Kitchen-8.75x2.5');
 });
 
+test('both Director’s Office layouts render the approved Large header artwork', async () => {
+ const w = await init();
+ const regions = [[116, 108, 287, 70], [815, 65, 175, 130]];
+ const bsd = await w.create({design: {sizeId: 'large-bsd'}});
+ const {canvas: reference} = await w.preview(bsd.id, 100);
+ const referenceContext = reference.getContext('2d');
+ for (const sizeId of ['large-directors', 'large-directors-staff']) {
+  const design = await w.create({design: {sizeId, showImage: false}});
+  const {canvas} = await w.preview(design.id, 100);
+  const context = canvas.getContext('2d');
+  for (const region of regions) {
+   assert.deepEqual(context.getImageData(...region).data, referenceContext.getImageData(...region).data, sizeId);
+  }
+ }
+});
+
 test('small subtitle toggle changes artwork and preserves text while hidden',async()=>{
  const w=await init();const d=await w.create({design:{sizeId:'small-room',imageId:'campus-aerial',title:'Kitchen',subtitle:'ROOM 217',showSubtitle:false}});
  const before=await w.preview(d.id,100);assert.equal(before.canvas.width,875);assert.equal(before.canvas.height,250);
